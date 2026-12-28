@@ -1,84 +1,44 @@
 # LangGraph Hello Graph
 
-A minimal Python example that shows how to create and run a LangGraph state graph.
+This example builds a small LangGraph workflow that creates a greeting and asks a chat model to expand it into a warm welcome.
 
-## What the code does
+## Workflow
 
-The graph passes a shared `State` dictionary through one node:
+The graph passes a shared `State` dictionary through two nodes:
 
-1. `State` declares two values: `name` and `greeting`.
-2. The `say_hello` node reads `name` and creates a greeting.
-3. The graph connects `START` -> `say_hello` -> `END`.
-4. The compiled graph receives `{"name": "Alice", "greeting": ""}` and prints the final state.
+1. `say_hello` uses the input `name` to set `greeting`.
+2. `expand_greeting` sends that greeting to a Groq-hosted Llama model through LangChain's `ChatOpenAI` integration.
+3. The graph returns the original name, the greeting, and the model-generated `ai_response`.
 
-The expected output is:
+`ChatOpenAI.invoke()` returns an `AIMessage`. Its `content` may be a string or a list of content blocks; `response.text` extracts the text as a string for the graph state.
 
-```text
-{'name': 'Alice', 'greeting': 'Hello, Alice!'}
-```
-
-## Prerequisites
+## Requirements
 
 - Python 3.9 or newer
-- The `langgraph` and `typing_extensions` packages
+- A Groq API key
 
-Install the dependencies:
+Install the packages:
 
 ```powershell
-python -m pip install langgraph typing_extensions
+python -m pip install langgraph langchain-openai python-dotenv typing_extensions
 ```
 
-## Run the example
+## Configure the API key
 
-From the project directory, run:
+Create a `.env` file in the project directory with your Groq key:
+
+```text
+GROQ_API_KEY=your_groq_api_key
+```
+
+Do not commit `.env` or put API keys in source code. If a key was previously exposed, revoke it and use a newly generated key.
+
+## Run
+
+From the project directory:
 
 ```powershell
 python hello_graph.py
 ```
 
-## Code overview
-
-### State
-
-```python
-class State(TypedDict):
-    name: str
-    greeting: str
-```
-
-`TypedDict` provides type information for the shared data. Each LangGraph node can read this state and return only the fields it wants to update.
-
-### Node
-
-```python
-def say_hello(state: State) -> dict:
-    return {"greeting": f"Hello, {state['name']}!"}
-```
-
-This node reads `state["name"]` and updates `greeting`.
-
-### Graph
-
-```python
-builder = StateGraph(State)
-builder.add_node("say_hello", say_hello)
-builder.add_edge(START, "say_hello")
-builder.add_edge("say_hello", END)
-```
-
-`StateGraph(State)` creates a graph that uses the `State` structure. `add_node` registers the Python function, while `add_edge` defines the execution order.
-
-```python
-graph = builder.compile()
-```
-
-Compilation validates and prepares the graph for execution.
-
-### Invocation
-
-```python
-result = graph.invoke({"name": "Alice", "greeting": ""})
-print(result)
-```
-
-`invoke` runs the graph with the initial state and returns the final state after all nodes finish.
+The script prints the final graph state. The generated welcome text can vary between runs.
