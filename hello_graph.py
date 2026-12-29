@@ -46,5 +46,5 @@ print(result)
 # Output: {
 # 'name': 'Alice', 
 # 'greeting': 'Hello, Alice!', 
-# 'ai_response': 'It\'s great to see you, Alice!'
+# 'ai_response': 'It\'s great to see you, Alice!' ||  "Hello, Alice! We're thrilled to have you with us—welcome!" and etc
 # }
