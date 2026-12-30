@@ -85,6 +85,7 @@ builder = StateGraph(State)
 builder.add_node("retrieve", retrieve_docs)
 builder.add_node("generate", generate_answer)
 
+# Call retrieve_docs first, then generate_answer, and finally end the graph
 builder.add_edge(START, "retrieve")
 builder.add_edge("retrieve", "generate")
 builder.add_edge("generate", END)
@@ -94,6 +95,7 @@ graph = builder.compile()
 # 5. Run it
 if __name__ == "__main__":
     seed_docs()
+    # Run the graph with a sample question
     result = graph.invoke({
         "question": "How long do I have to ask for my money back?",
         "context": [],
